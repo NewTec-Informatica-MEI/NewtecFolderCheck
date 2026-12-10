@@ -47,6 +47,8 @@ namespace VDF.GUI.ViewModels {
 		public bool ShowNavMissing => ActiveShellView != ShellView.Missing;
 		public bool IsShellHomeVisible => ActiveShellView == ShellView.Home;
 		public bool ShowNavHome => ActiveShellView != ShellView.Home;
+		/// <summary>Enquanto há varredura rodando fora da tela de progresso, oferece voltar a ela.</summary>
+		public bool ShowNavProgress => IsScanning && ActiveShellView != ShellView.Main;
 
 		ShellNavLinks NavLinks => ShellNav.For(ActiveShellView, IsReviewState);
 		public bool ShowNavNewScan => NavLinks.NewScan;
@@ -62,12 +64,14 @@ namespace VDF.GUI.ViewModels {
 			this.RaisePropertyChanged(nameof(ShowNavMissing));
 			this.RaisePropertyChanged(nameof(ShowNavHome));
 			this.RaisePropertyChanged(nameof(ShowNavContinue));
+			this.RaisePropertyChanged(nameof(ShowNavProgress));
 		}
 
 		/// <summary>Menu inicial: escolhe o que fazer (Duplicados/Faltantes x Vídeos/Áudios) e abre a tela certa.</summary>
 		public ReactiveCommand<string, Unit> OpenModeCommand => ReactiveCommand.Create<string>(mode => {
 			ScanKindAudio = mode.EndsWith("Audio");
-			ActiveShellView = mode.StartsWith("Miss") ? ShellView.Missing : ShellView.Main;
+			// Com uma varredura em andamento, qualquer modo leva de volta ao progresso dela.
+			ActiveShellView = IsScanning ? ShellView.Main : mode.StartsWith("Miss") ? ShellView.Missing : ShellView.Main;
 			this.RaisePropertyChanged(nameof(ModeTitle));
 		});
 

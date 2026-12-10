@@ -216,6 +216,12 @@
                 <Button
                     Classes="navlink"
                     Command="{Binding ShowShellViewCommand}"
+                    CommandParameter="Main"
+                    Content="{Binding Source={x:Static local:App.Lang}, Path=[Nav.Progress]}"
+                    IsVisible="{Binding ShowNavProgress}" />
+                <Button
+                    Classes="navlink"
+                    Command="{Binding ShowShellViewCommand}"
                     CommandParameter="Continue"
                     IsVisible="{Binding ShowNavContinue}">
                     <StackPanel Orientation="Horizontal" Spacing="6">

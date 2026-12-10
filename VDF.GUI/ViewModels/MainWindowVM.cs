@@ -121,6 +121,7 @@ namespace VDF.GUI.ViewModels {
 				if (value == _IsScanning) return;
 				this.RaiseAndSetIfChanged(ref _IsScanning, value);
 				this.RaisePropertyChanged(nameof(ShowNavContinue));
+				this.RaisePropertyChanged(nameof(ShowNavProgress));
 				RaiseScannerStateChanged();
 				// Back on the Setup screen (scan aborted/stopped with no results):
 				// refresh folder stats — the database may have grown meanwhile.

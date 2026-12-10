@@ -205,6 +205,7 @@ namespace VDF.Core.FFTools.FFmpegNative {
 			// (native analogue of the #801 -ss-on-stills bug).
 			bool draining = false;
 			for (int iter = 0; iter < maxIterations; iter++) {
+				bool frameReady = false;
 				if (!draining) {
 					int error;
 					while (true) {
@@ -232,10 +233,28 @@ namespace VDF.Core.FFTools.FFmpegNative {
 						int sendErr;
 						try {
 							sendErr = ffmpeg.avcodec_send_packet(_pCodecContext, _pPacket);
+							// EAGAIN = the decoder still holds undelivered frames (common with hardware and
+							// HEVC decoders). Receive them first and offer the same packet again; throwing
+							// here made every such file fall back to the much slower process mode.
+							for (int retry = 0; sendErr == ffmpeg.AVERROR(ffmpeg.EAGAIN) && retry < 64; retry++) {
+								int r = ffmpeg.avcodec_receive_frame(_pCodecContext, _pFrame);
+								if (r == 0) {
+									long fp = _pFrame->best_effort_timestamp != ffmpeg.AV_NOPTS_VALUE ? _pFrame->best_effort_timestamp : _pFrame->pts;
+									if (fp >= targetPts || fp == ffmpeg.AV_NOPTS_VALUE) {
+										frameReady = true; // the wanted frame: use it; the packet is simply dropped
+										break;
+									}
+									ffmpeg.av_frame_unref(_pFrame);
+								}
+								else if (r != ffmpeg.AVERROR(ffmpeg.EAGAIN))
+									break;
+								sendErr = ffmpeg.avcodec_send_packet(_pCodecContext, _pPacket);
+							}
 						}
 						finally {
 							ffmpeg.av_packet_unref(_pPacket);
 						}
+						if (frameReady) sendErr = 0;
 						if (sendErr == ffmpeg.AVERROR_INVALIDDATA || sendErr == ffmpeg.AVERROR(ffmpeg.EINVAL)) {
 							if (++badPacketCount > maxBadPackets) {
 								frame = *_pFrame;
@@ -247,6 +266,7 @@ namespace VDF.Core.FFTools.FFmpegNative {
 					}
 				}
 
+				if (frameReady) break;
 				int recvErr = ffmpeg.avcodec_receive_frame(_pCodecContext, _pFrame);
 				if (recvErr == ffmpeg.AVERROR(ffmpeg.EAGAIN)) {
 					// In draining mode EAGAIN cannot occur; if it somehow does, the decoder

@@ -78,7 +78,14 @@ namespace VDF.GUI.ViewModels {
 			RefreshLogRows();
 		});
 
-		void Instance_LogEntryAdded(LogEntry entry) =>
+		void Instance_LogEntryAdded(LogEntry rawEntry) {
+			var shown = Data.LogFriendly.ForDisplay(rawEntry);
+			if (shown == null) return;
+			var entry = shown.Value;
+			Instance_LogEntryAddedCore(entry);
+		}
+
+		void Instance_LogEntryAddedCore(LogEntry entry) =>
 			Dispatcher.UIThread.InvokeAsync(() => {
 				logEntries.Add(entry);
 				if (!entry.IsSessionStart)
