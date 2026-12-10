@@ -583,7 +583,7 @@
 	"Settings.Row.AudioMatching.Desc": "Vergleicht neben dem Bild auch den Ton der Dateien. Findet denselben Clip mit anderen Schnitten oder dieselbe Sprache in verschiedenen Videos. Standardmäßig aus: Das Audio aller Dateien wird gelesen, der Vergleich wird langsamer.",
 	"Missing.ViewMissing": "Fehlen ({0})",
 	"Missing.ViewUnanalyzed": "Nicht analysiert ({0})",
-	"License.Notice": "Newtec Folder Check basiert auf Video Duplicate Finder (Autor: 0x90d) und wird unter der GNU Affero General Public License v3 (AGPL-3.0) vertrieben. Der vollständige Lizenztext befindet sich in der Datei LICENSE.txt im Programmordner. Quellcode: https://github.com/newtecinformaticamei/NewtecFolderCheck",
+	"License.Notice": "Newtec Folder Check basiert auf Video Duplicate Finder (Autor: 0x90d) und wird unter der GNU Affero General Public License v3 (AGPL-3.0) vertrieben. Der vollständige Lizenztext befindet sich in der Datei LICENSE.txt im Programmordner. Quellcode: https://github.com/NewTec-Informatica-MEI/NewtecFolderCheck",
 	"Continue.Nav": "Fortsetzen",
 	"Continue.Title": "Dort weitermachen, wo ich aufgehört habe",
 	"Continue.Hint": "Pausierte oder unterbrochene Scans. Wählen Sie, welcher fortgesetzt wird; bereits Analysiertes wird nicht wiederholt.",

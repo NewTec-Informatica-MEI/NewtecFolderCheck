@@ -44,7 +44,7 @@
 
 4.3 **Los derechos de la AGPL-3.0 no se restringen.** Nada en este Contrato limita, elimina ni añade condiciones a los derechos que la AGPL-3.0 otorga al Usuario para ejecutar, estudiar, modificar y compartir el Software y su código fuente. En caso de conflicto entre este Contrato y la AGPL-3.0, prevalece la AGPL-3.0 en las partes del Software que abarca. Este Contrato regula lo que la AGPL-3.0 deja abierto, en particular las responsabilidades del Usuario, las exenciones de garantía y la limitación de responsabilidad.
 
-4.4 **Código fuente.** El código fuente correspondiente a la versión del Software entregada al Usuario está disponible en: https://github.com/newtecinformaticamei/NewtecFolderCheck.
+4.4 **Código fuente.** El código fuente correspondiente a la versión del Software entregada al Usuario está disponible en: https://github.com/NewTec-Informatica-MEI/NewtecFolderCheck.
 
 4.5 **Otros Componentes de Terceros.** El Software también incluye o usa, entre otros: FFmpeg (LGPL), el modelo DINOv2 (Apache License 2.0), ONNX Runtime (MIT), Avalonia UI y bibliotecas relacionadas (MIT) y los controles Actipro Avalonia (licencia del fabricante). Cada uno está sujeto a su propia licencia, descrita en `AVISOS-TERCEIROS.txt`. Esas licencias se aplican a esos componentes y este Contrato no las modifica.
 

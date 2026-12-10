@@ -583,7 +583,7 @@
 	"Settings.Row.AudioMatching.Desc": "除画面外还比较文件的声音。可找到剪辑不同的同一片段，或不同视频中的同一段语音。默认关闭：需要读取所有文件的音频，比较会变慢。",
 	"Missing.ViewMissing": "缺失 ({0})",
 	"Missing.ViewUnanalyzed": "未分析 ({0})",
-	"License.Notice": "Newtec Folder Check 基于 Video Duplicate Finder（作者：0x90d），并依据 GNU Affero General Public License v3 (AGPL-3.0) 发布。完整的许可证文本位于程序文件夹中的 LICENSE.txt 文件。 源代码：https://github.com/newtecinformaticamei/NewtecFolderCheck",
+	"License.Notice": "Newtec Folder Check 基于 Video Duplicate Finder（作者：0x90d），并依据 GNU Affero General Public License v3 (AGPL-3.0) 发布。完整的许可证文本位于程序文件夹中的 LICENSE.txt 文件。 源代码：https://github.com/NewTec-Informatica-MEI/NewtecFolderCheck",
 	"Continue.Nav": "继续",
 	"Continue.Title": "从停下的地方继续",
 	"Continue.Hint": "已暂停或中断的扫描。选择要继续的项目；已分析的文件不会重复处理。",

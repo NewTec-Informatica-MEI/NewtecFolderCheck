@@ -4,7 +4,7 @@ Programa para Windows que compara pastas, encontra vídeos, fotos e músicas dup
 
 **Newtec Folder Check é uma versão modificada do [Video Duplicate Finder](https://github.com/0x90d/videoduplicatefinder), de 0x90d**, e é distribuído sob a **GNU Affero General Public License v3 (AGPL-3.0)**. Veja `LICENSE`, `MODIFICACOES.md` e `AVISOS-TERCEIROS.txt`.
 
-- Código-fonte: https://github.com/newtecinformaticamei/NewtecFolderCheck
+- Código-fonte: https://github.com/NewTec-Informatica-MEI/NewtecFolderCheck
 - Desenvolvedor: Uilio Duarte — newtec.informatica.mei@gmail.com
 - Contrato de uso: pasta `Contrato` (inglês, português e espanhol)
 - Política de privacidade: `Contrato/PRIVACY-pt.md` (e `-en`, `-es`)

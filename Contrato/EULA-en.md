@@ -44,7 +44,7 @@
 
 4.3 **Rights under the AGPL-3.0 are not restricted.** Nothing in this Agreement limits, removes or adds conditions to the rights that the AGPL-3.0 gives the User to run, study, modify and share the Software and its source code. If any term of this Agreement conflicts with the AGPL-3.0, the AGPL-3.0 prevails for the parts of the Software it covers. This Agreement governs the matters the AGPL-3.0 leaves open, in particular the User's responsibilities, the disclaimers of warranty and the limitation of liability.
 
-4.4 **Source code.** The corresponding source code of the version of the Software distributed to the User is available from: https://github.com/newtecinformaticamei/NewtecFolderCheck.
+4.4 **Source code.** The corresponding source code of the version of the Software distributed to the User is available from: https://github.com/NewTec-Informatica-MEI/NewtecFolderCheck.
 
 4.5 **Other Third-Party Components.** The Software also includes or uses, among others: FFmpeg (LGPL), the DINOv2 model (Apache License 2.0), ONNX Runtime (MIT), Avalonia UI and related libraries (MIT), and Actipro Avalonia controls (license of the manufacturer). Each is subject to its own license, described in `AVISOS-TERCEIROS.txt`. Those licenses apply to those components and are not changed by this Agreement.
 
