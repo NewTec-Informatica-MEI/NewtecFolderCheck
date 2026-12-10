@@ -112,6 +112,11 @@ namespace VDF.Core {
 				if (InSources(d.Path)) g.A.Add(d);
 				else if (InTargets(d.Path)) g.B.Add(d);
 			}
+			// Files of B the scan could not use (unreadable / nearly black) can never be matched: any A file that only
+			// exists there would be listed as missing. Say so in the log instead of staying silent.
+			int skippedInTargets = scannedFiles.Count(e => InTargets(e.Path) && e.Flags.Any(EntryFlags.MetadataError | EntryFlags.ThumbnailError | EntryFlags.TooDark));
+			if (skippedInTargets > 0)
+				Logger.Instance.Warn($"{skippedInTargets} file(s) in the destination folder(s) could not be analyzed and were not used for comparison; some files listed as missing may already exist there.");
 			var presentByPathA = new Dictionary<string, DuplicateItem>(
 				OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
 			foreach (var (_, g) in groups) {

@@ -859,6 +859,11 @@ namespace VDF.Core {
 				reason = "file has been manually excluded";
 				return true;
 			}
+			if (entry.Flags.Has(EntryFlags.TooDark) && !entry.IsImage &&
+				(entry.grayBytes.Count < Settings.ThumbnailCount || entry.grayBytes.Values.Any(g => g != null && GrayBytesUtils.VerifyGrayScaleValues(g)))) {
+				// Flagged from fewer sampled frames or by an older, stricter darkness rule: sample/judge it again.
+				entry.Flags.Set(EntryFlags.TooDark, false);
+			}
 			if (entry.Flags.Has(EntryFlags.TooDark)) {
 				reason = "file is marked as too dark";
 				return true;

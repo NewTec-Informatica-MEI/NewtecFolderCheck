@@ -15,14 +15,13 @@
 AppId={{7B6E2D4A-5C1F-4E7B-9A53-2F0C8D1E6A94}
 AppName=Newtec Folder Check
 AppVersion={#Versao}
-AppPublisher=Newtec
+AppPublisher=Uilio Duarte (Newtec Informatica MEI)
 DefaultDirName={autopf}\Newtec Folder Check
 DefaultGroupName=Newtec Folder Check
 DisableProgramGroupPage=yes
 UninstallDisplayName=Newtec Folder Check
 UninstallDisplayIcon={app}\NewtecFolderCheck.exe
 SetupIconFile={#SourcePath}\..\VDF-source\VDF.GUI\Assets\icon.ico
-LicenseFile={#SourcePath}\..\VDF-source\LICENSE
 OutputDir={#SourcePath}\Saida
 OutputBaseFilename=NewtecFolderCheck-Setup-{#Versao}
 ArchitecturesAllowed=x64compatible
@@ -36,14 +35,15 @@ CloseApplications=yes
 RestartApplications=no
 
 [Languages]
-Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
-Name: "en"; MessagesFile: "compiler:Default.isl"
-Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"; LicenseFile: "{#SourcePath}\Licencas\EULA-pt.txt"
+Name: "en"; MessagesFile: "compiler:Default.isl"; LicenseFile: "{#SourcePath}\Licencas\EULA-en.txt"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"; LicenseFile: "{#SourcePath}\Licencas\EULA-es.txt"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
+Source: "{#SourcePath}\..\Contrato\*"; DestDir: "{app}\Contrato"; Flags: ignoreversion
 Source: "{#PastaPacote}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]

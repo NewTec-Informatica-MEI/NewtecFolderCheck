@@ -39,7 +39,9 @@ namespace VDF.Core.Utils {
 		const int brightnessScalePerPixel = 256; // 0-255
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static bool VerifyGrayScaleValues(byte[] data, double darkProcent = 80) {
+		// 95 (was 80): dark, letterboxed music videos routinely have 85-95% near-black pixels in a
+		// perfectly usable frame; rejecting them excluded whole files from the comparison.
+		public static bool VerifyGrayScaleValues(byte[] data, double darkProcent = 95) {
 			int darkPixels = 0;
 			// ReSharper disable once LoopCanBeConvertedToQuery
 			for (int i = 0; i < data.Length; i++) {

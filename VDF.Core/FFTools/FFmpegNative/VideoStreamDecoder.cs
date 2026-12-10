@@ -263,7 +263,12 @@ namespace VDF.Core.FFTools.FFmpegNative {
 				}
 
 				// Check if we've reached or passed the target position
-				if (_pFrame->pts >= targetPts || _pFrame->pts == ffmpeg.AV_NOPTS_VALUE)
+				// best_effort_timestamp is what the decoder guesses when pts is missing or unreliable (B-frames,
+				// some mkv/avi mpeg4 files). Using raw pts returned the first frame after the keyframe seek
+				// instead of the requested position, so the same clip sampled in two containers gave two
+				// different frames.
+				long framePts = _pFrame->best_effort_timestamp != ffmpeg.AV_NOPTS_VALUE ? _pFrame->best_effort_timestamp : _pFrame->pts;
+				if (framePts >= targetPts || framePts == ffmpeg.AV_NOPTS_VALUE)
 					break;
 
 				// Not at target yet - discard this frame and decode the next

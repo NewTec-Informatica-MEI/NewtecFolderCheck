@@ -171,7 +171,7 @@ namespace VDF.Core {
 		/// </summary>
 		public bool UseAiMatching;
 		/// <summary>Similarity threshold (percent = cosine·100) for the AI matching pass.</summary>
-		public float AiPercent = 96f;
+		public float AiPercent = 80f;
 		/// <summary>
 		/// Detect partial/time-shifted duplicates visually: dense keyframe embeddings
 		/// matched by temporal offset consistency. Unlike <see cref="EnablePartialClipDetection"/>

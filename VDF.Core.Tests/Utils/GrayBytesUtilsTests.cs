@@ -88,7 +88,7 @@ public class GrayBytesUtilsTests {
 
 	[Fact]
 	public void VerifyGrayScaleValues_AllBlack_ReturnsFalse() {
-		// All pixels <= 0x20 (BlackPixelLimit) means 100% dark > 80% threshold
+		// All pixels <= 0x20 (BlackPixelLimit) means 100% dark > 95% threshold
 		byte[] data = new byte[1024]; // all zeros
 		Assert.False(GrayBytesUtils.VerifyGrayScaleValues(data));
 	}
@@ -102,20 +102,19 @@ public class GrayBytesUtilsTests {
 
 	[Fact]
 	public void VerifyGrayScaleValues_JustBelowThreshold_ReturnsTrue() {
-		// 79% dark pixels should pass (< 80% threshold)
+		// 94% dark pixels should pass (< 95% threshold): dark letterboxed clips are usable
 		byte[] data = new byte[100];
-		// 79 dark pixels (value 0x00 <= 0x20), 21 bright pixels
-		for (int i = 0; i < 79; i++) data[i] = 0x00;
-		for (int i = 79; i < 100; i++) data[i] = 0x80;
+		for (int i = 0; i < 94; i++) data[i] = 0x00;
+		for (int i = 94; i < 100; i++) data[i] = 0x80;
 		Assert.True(GrayBytesUtils.VerifyGrayScaleValues(data));
 	}
 
 	[Fact]
 	public void VerifyGrayScaleValues_AtThreshold_ReturnsFalse() {
-		// 80% dark pixels should fail (>= 80% threshold)
+		// 95% dark pixels should fail (>= 95% threshold)
 		byte[] data = new byte[100];
-		for (int i = 0; i < 80; i++) data[i] = 0x00;
-		for (int i = 80; i < 100; i++) data[i] = 0x80;
+		for (int i = 0; i < 95; i++) data[i] = 0x00;
+		for (int i = 95; i < 100; i++) data[i] = 0x80;
 		Assert.False(GrayBytesUtils.VerifyGrayScaleValues(data));
 	}
 

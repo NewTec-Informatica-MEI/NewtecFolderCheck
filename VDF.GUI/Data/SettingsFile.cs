@@ -337,7 +337,7 @@ namespace VDF.GUI.Data {
 		public float AiPercent {
 			get;
 			set => this.RaiseAndSetIfChanged(ref field, Math.Clamp(value, 50f, 100f));
-		} = 96f;
+		} = 80f;
 		[JsonPropertyName("EnableAiPartialDetection")]
 		public bool EnableAiPartialDetection {
 			get;
@@ -387,7 +387,10 @@ namespace VDF.GUI.Data {
 		public int Thumbnails {
 			get;
 			set => this.RaiseAndSetIfChanged(ref field, value);
-		} = 1;
+		} = 3;
+		/// <summary>0 = file written by an older build. Revision 2 raised the defaults to 3 frames and an 80% AI threshold.</summary>
+		[JsonPropertyName("SettingsRevision")]
+		public int SettingsRevision { get; set; }
 		[JsonPropertyName("CustomCommands")]
 		public CustomActionCommands CustomCommands { get; set; } = new();
 		[JsonPropertyName("CustomDatabaseFolder")]
@@ -458,6 +461,14 @@ namespace VDF.GUI.Data {
 			if (LegacyDarkMode == false && ThemeMode == ThemeMode.System)
 				ThemeMode = ThemeMode.Light;
 			LegacyDarkMode = null;
+			if (SettingsRevision < 2) {
+				// One frame at 50% of the video can be a dark/letterboxed frame and the 96% AI
+				// threshold missed re-encodes with a different crop: both made real copies show
+				// up as "missing". New defaults: 3 frames, 80%.
+				if (Thumbnails < 3) Thumbnails = 3;
+				if (AiPercent > 80f) AiPercent = 80f;
+				SettingsRevision = 2;
+			}
 		}
 		[JsonPropertyName("ThumbnailComparerWindowWidth")]
 		public double? ThumbnailComparerWindowWidth {
