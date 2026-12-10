@@ -35,7 +35,7 @@ namespace VDF.GUI.Views {
 			root.Children.Add(BuildRow("A", pathA, secondsA));
 			root.Children.Add(BuildRow("B", pathB, secondsB));
 
-			var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 6, 0, 0) };
+			var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 10, 0, 14) };
 			var same = new Button { Content = App.Lang["Missing.Cmp.Same"], Padding = new Thickness(14, 6) };
 			var diff = new Button { Content = App.Lang["Missing.Cmp.Different"], Padding = new Thickness(14, 6) };
 			var close = new Button { Content = App.Lang["Missing.Cmp.Close"], Padding = new Thickness(14, 6) };
@@ -45,8 +45,11 @@ namespace VDF.GUI.Views {
 			buttons.Children.Add(same);
 			buttons.Children.Add(diff);
 			buttons.Children.Add(close);
-			root.Children.Add(buttons);
-			Content = new ScrollViewer { Content = root };
+			var dock = new DockPanel();
+			DockPanel.SetDock(buttons, Dock.Bottom);
+			dock.Children.Add(buttons);
+			dock.Children.Add(new ScrollViewer { Content = root });
+			Content = dock;
 		}
 
 		Control BuildRow(string label, string path, double seconds) {
