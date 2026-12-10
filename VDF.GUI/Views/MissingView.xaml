@@ -22,6 +22,11 @@
       <Setter Property="Padding" Value="10,8" />
       <Setter Property="Margin" Value="0,0,0,6" />
     </Style>
+    <Style Selector="Border.itemcard.copied">
+      <Setter Property="Background" Value="#E3F6E8" />
+      <Setter Property="BorderBrush" Value="#3FA55B" />
+      <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
   </UserControl.Styles>
 
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -132,7 +137,7 @@
         <ItemsControl ItemsSource="{Binding MissingItems}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:MissingRowVM">
-              <Border Classes="itemcard">
+              <Border Classes="itemcard" Classes.copied="{Binding Copied}">
                 <Grid ColumnDefinitions="*,170,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10">
                   <StackPanel VerticalAlignment="Center" Spacing="1">
                     <TextBlock FontWeight="SemiBold" Foreground="#0B2E63" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
@@ -160,7 +165,7 @@
                     <TextBlock IsVisible="{Binding Copied}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#1B7A3A"
                                Text="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Copied]}" />
                   </Panel>
-                  <Button Grid.Column="7" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).CopyMissingToCommand}"
+                  <Button Grid.Column="7" IsEnabled="{Binding CanCopy}" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).CopyMissingToCommand}"
                           CommandParameter="{Binding}"
                           Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.CopyTo]}" />
                   <Button Grid.Column="8" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).IgnoreMissingCommand}"
@@ -193,7 +198,7 @@
         <ItemsControl ItemsSource="{Binding MissingReverseItems}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:MissingRowVM">
-              <Border Classes="itemcard">
+              <Border Classes="itemcard" Classes.copied="{Binding Copied}">
                 <Grid ColumnDefinitions="*,170,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10">
                   <StackPanel VerticalAlignment="Center" Spacing="1">
                     <TextBlock FontWeight="SemiBold" Foreground="#0B2E63" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
@@ -221,7 +226,7 @@
                     <TextBlock IsVisible="{Binding Copied}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#1B7A3A"
                                Text="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Copied]}" />
                   </Panel>
-                  <Button Grid.Column="7" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).CopyMissingToCommand}"
+                  <Button Grid.Column="7" IsEnabled="{Binding CanCopy}" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).CopyMissingToCommand}"
                           CommandParameter="{Binding}"
                           Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.CopyTo]}" />
                   <Button Grid.Column="8" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).IgnoreMissingCommand}"

@@ -375,6 +375,7 @@ namespace VDF.GUI.ViewModels {
 			if (paths == null || paths.Count == 0) return;
 			try {
 				string dest = await Task.Run(() => MissingFilesAnalyzer.CopyToChosenFolder(row.File.Path, paths[0]));
+					row.Copied = true;
 				Logger.Instance.Info($"Copiado: {dest}");
 				await MessageBoxService.Show(string.Format(CultureInfo.CurrentCulture, App.Lang["Missing.CopiedTo"], dest));
 			}
