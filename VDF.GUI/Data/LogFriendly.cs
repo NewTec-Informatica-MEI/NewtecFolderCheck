@@ -8,7 +8,14 @@ namespace VDF.GUI.Data {
 		/// <summary>Devolve a entrada reescrita em linguagem simples, ou null para não mostrar a linha na tela.</summary>
 		public static LogEntry? ForDisplay(LogEntry entry) {
 			string m = entry.Message;
-			if (m.StartsWith("Memory:", StringComparison.OrdinalIgnoreCase) || m.StartsWith("Matching concurrency", StringComparison.OrdinalIgnoreCase) ||
+			if (m.StartsWith("Drive '", StringComparison.OrdinalIgnoreCase) || m.StartsWith("Files in database", StringComparison.OrdinalIgnoreCase) ||
+				m.StartsWith("AI embeddings computed", StringComparison.OrdinalIgnoreCase) || m.StartsWith("Finished gathering", StringComparison.OrdinalIgnoreCase) ||
+				m.StartsWith("Scanning for duplicates in", StringComparison.OrdinalIgnoreCase) || m.StartsWith("Group statistics", StringComparison.OrdinalIgnoreCase) ||
+				m.StartsWith("Partial clip detection", StringComparison.OrdinalIgnoreCase) || m.StartsWith("AI partial detection", StringComparison.OrdinalIgnoreCase) ||
+				m.StartsWith("Prepare list of items", StringComparison.OrdinalIgnoreCase) || m.StartsWith("Highlighting best", StringComparison.OrdinalIgnoreCase) ||
+				m.StartsWith("Found previously scanned", StringComparison.OrdinalIgnoreCase) || m.StartsWith("Previously scanned files imported", StringComparison.OrdinalIgnoreCase) ||
+				m.StartsWith("Save scanned files to disk", StringComparison.OrdinalIgnoreCase) ||
+				m.StartsWith("Memory:", StringComparison.OrdinalIgnoreCase) || m.StartsWith("Matching concurrency", StringComparison.OrdinalIgnoreCase) ||
 				m.StartsWith("Matching settings", StringComparison.OrdinalIgnoreCase) || m.Contains("GC heap", StringComparison.OrdinalIgnoreCase))
 				return null;
 			if (m.Contains("switching to process mode", StringComparison.OrdinalIgnoreCase))

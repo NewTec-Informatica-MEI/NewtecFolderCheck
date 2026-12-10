@@ -7,7 +7,9 @@ $ErrorActionPreference = 'Stop'
 $dotnet = (Get-Command dotnet -ErrorAction SilentlyContinue).Source
 if (-not $dotnet) { $dotnet = 'C:\Program Files\dotnet\dotnet.exe' }
 
-& $dotnet publish (Join-Path $PSScriptRoot 'VDF-source\VDF.GUI\VDF.GUI.csproj') -c Release -v q --self-contained -r win-x64 -o $Saida
+# O numero do pacote (pasta ...-v43) vira o 3o numero da versao mostrada no titulo: 4.1.43
+$numPacote = if ((Split-Path $Saida -Leaf) -match 'v(\d+)$') { $Matches[1] } else { '0' }
+& $dotnet publish (Join-Path $PSScriptRoot 'VDF-source\VDF.GUI\VDF.GUI.csproj') -c Release -v q --self-contained -r win-x64 -o $Saida "-p:Version=4.1.$numPacote" "-p:AssemblyVersion=4.1.$numPacote.0" "-p:FileVersion=4.1.$numPacote.0"
 if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar.' }
 
 # IA (modelo DINOv2 + ONNX Runtime) ja baixada em Recursos\ai
