@@ -36,7 +36,8 @@ namespace VDF.GUI.ViewModels {
 		public string DestFolder { get; }
 		public bool IsReverse { get; }
 		public string Name => File.FileName;
-		public string RelativePath => File.RelativePath;
+		public string RelativePath => File.PossibleMatchInB == null ? File.RelativePath
+			: File.RelativePath + "   ·   " + string.Format(App.Lang["Missing.PossibleInB"], System.IO.Path.GetFileName(File.PossibleMatchInB));
 		public string SizeText { get; }
 		public string DurationText { get; }
 		bool _Copied;

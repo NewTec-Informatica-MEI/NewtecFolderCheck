@@ -544,6 +544,7 @@
 	"Missing.Copied": "✔ Copied",
 	"Missing.PresentTitle": "Already in folder B (A = B)",
 	"Missing.OpenInB": "Open from B",
+	"Missing.PossibleInB": "Puede existir en B: {0} (misma obra, otro encode/corte — verifique)",
 	"Missing.UnanalyzedHeader": "These files could not be analyzed (cannot tell if they are missing):",
 	"Missing.ConfirmReplace": "This replaces the duplicate results currently on screen. Continue?",
 	"Missing.ConfirmCopyAll": "Copy {0} file(s) ({1}) to folder B?\n\n{2}\n\nNothing will be overwritten.",

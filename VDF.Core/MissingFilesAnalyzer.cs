@@ -17,6 +17,8 @@ namespace VDF.Core {
 		public long Size { get; init; }
 		public TimeSpan Duration { get; init; }
 		public bool IsImage { get; init; }
+		/// <summary>Arquivo da pasta B com nome e duração muito parecidos (provável mesma obra em outro encode/corte); null se não há.</summary>
+		public string? PossibleMatchInB { get; init; }
 		public string FileName => System.IO.Path.GetFileName(Path);
 	}
 
@@ -117,6 +119,11 @@ namespace VDF.Core {
 			int skippedInTargets = scannedFiles.Count(e => InTargets(e.Path) && e.Flags.Any(EntryFlags.MetadataError | EntryFlags.ThumbnailError | EntryFlags.TooDark));
 			if (skippedInTargets > 0)
 				Logger.Instance.Warn($"{skippedInTargets} file(s) in the destination folder(s) could not be analyzed and were not used for comparison; some files listed as missing may already exist there.");
+			// Candidatos "provável cópia": arquivos de B utilizáveis, para sugerir pelo nome + duração quando o conteúdo não bateu.
+			var targetCandidates = scannedFiles
+				.Where(e => InTargets(e.Path) && FileUtils.IsAudioExtension(System.IO.Path.GetExtension(e.Path)) == audio && e.mediaInfo != null)
+				.Select(e => (e.Path, Tokens: NameTokens(e.Path), Seconds: e.mediaInfo!.Duration.TotalSeconds))
+				.ToList();
 			var presentByPathA = new Dictionary<string, DuplicateItem>(
 				OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
 			foreach (var (_, g) in groups) {
@@ -146,10 +153,39 @@ namespace VDF.Core {
 						Size = entry.FileSize,
 						Duration = entry.mediaInfo?.Duration ?? TimeSpan.Zero,
 						IsImage = entry.Flags.Has(EntryFlags.IsImage),
+						PossibleMatchInB = FindPossibleMatch(entry, targetCandidates),
 					});
 				}
 			}
 			return report;
+		}
+
+		static readonly System.Text.RegularExpressions.Regex Bracketed = new(@"[\(\[][^\)\]]*[\)\]]", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+		/// <summary>Palavras do nome (sem extensão, acentos, textos entre parênteses/colchetes e pontuação).</summary>
+		static HashSet<string> NameTokens(string path) {
+			string name = Bracketed.Replace(System.IO.Path.GetFileNameWithoutExtension(path), " ").Normalize(System.Text.NormalizationForm.FormD);
+			var sb = new System.Text.StringBuilder();
+			foreach (char c in name) {
+				if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.NonSpacingMark) continue;
+				sb.Append(char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : ' ');
+			}
+			return sb.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+		}
+
+		/// <summary>Sugestão (não decisão): arquivo de B com nome quase igual e duração até ~6% diferente.</summary>
+		static string? FindPossibleMatch(FileEntry a, List<(string Path, HashSet<string> Tokens, double Seconds)> candidates) {
+			if (a.mediaInfo == null || a.Flags.Has(EntryFlags.IsImage)) return null;
+			var ta = NameTokens(a.Path);
+			double sa = a.mediaInfo.Duration.TotalSeconds;
+			if (ta.Count < 2 || sa <= 0) return null;
+			string? best = null; double bestScore = 0;
+			foreach (var c in candidates) {
+				if (c.Tokens.Count < 2 || Math.Abs(c.Seconds - sa) > sa * 0.06) continue;
+				double overlap = (double)ta.Count(t => c.Tokens.Contains(t)) / Math.Min(ta.Count, c.Tokens.Count);
+				if (overlap >= 0.75 && overlap > bestScore) { best = c.Path; bestScore = overlap; }
+			}
+			return best;
 		}
 
 		/// <summary>

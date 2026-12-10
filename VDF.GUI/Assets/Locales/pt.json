@@ -544,6 +544,7 @@
 	"Missing.Copied": "✔ Copiado",
 	"Missing.PresentTitle": "Já existem na pasta B (A = B)",
 	"Missing.OpenInB": "Abrir da B",
+	"Missing.PossibleInB": "Parece existir na B: {0} (mesma obra, outro encode/corte — confira)",
 	"Missing.UnanalyzedHeader": "Não foi possível analisar estes arquivos (não dá para dizer se faltam):",
 	"Missing.ConfirmReplace": "Isso substitui os resultados de duplicados que estão na tela. Continuar?",
 	"Missing.ConfirmCopyAll": "Copiar {0} arquivo(s) ({1}) para a pasta B?\n\n{2}\n\nNada será sobrescrito.",
