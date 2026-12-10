@@ -19,6 +19,7 @@ namespace VDF.Core {
 		public bool IsImage { get; init; }
 		/// <summary>Arquivo da pasta B com nome e duração muito parecidos (provável mesma obra em outro encode/corte); null se não há.</summary>
 		public string? PossibleMatchInB { get; init; }
+		public double PossibleMatchInBSeconds { get; init; }
 		public string FileName => System.IO.Path.GetFileName(Path);
 	}
 
@@ -153,7 +154,8 @@ namespace VDF.Core {
 						Size = entry.FileSize,
 						Duration = entry.mediaInfo?.Duration ?? TimeSpan.Zero,
 						IsImage = entry.Flags.Has(EntryFlags.IsImage),
-						PossibleMatchInB = FindPossibleMatch(entry, targetCandidates),
+						PossibleMatchInB = FindPossibleMatch(entry, targetCandidates, out double possibleSeconds),
+						PossibleMatchInBSeconds = possibleSeconds,
 					});
 				}
 			}
@@ -174,7 +176,8 @@ namespace VDF.Core {
 		}
 
 		/// <summary>Sugestão (não decisão): arquivo de B com nome quase igual e duração até ~6% diferente.</summary>
-		static string? FindPossibleMatch(FileEntry a, List<(string Path, HashSet<string> Tokens, double Seconds)> candidates) {
+		static string? FindPossibleMatch(FileEntry a, List<(string Path, HashSet<string> Tokens, double Seconds)> candidates, out double bestSeconds) {
+			bestSeconds = 0;
 			if (a.mediaInfo == null || a.Flags.Has(EntryFlags.IsImage)) return null;
 			var ta = NameTokens(a.Path);
 			double sa = a.mediaInfo.Duration.TotalSeconds;
@@ -183,9 +186,34 @@ namespace VDF.Core {
 			foreach (var c in candidates) {
 				if (c.Tokens.Count < 2 || Math.Abs(c.Seconds - sa) > sa * 0.06) continue;
 				double overlap = (double)ta.Count(t => c.Tokens.Contains(t)) / Math.Min(ta.Count, c.Tokens.Count);
-				if (overlap >= 0.75 && overlap > bestScore) { best = c.Path; bestScore = overlap; }
+				if (overlap >= 0.75 && overlap > bestScore) { best = c.Path; bestScore = overlap; bestSeconds = c.Seconds; }
 			}
 			return best;
+		}
+
+		/// <summary>
+		/// Copia um arquivo para uma pasta escolhida (direto nela, sem recriar subpastas), mantendo datas de
+		/// criação/modificação/acesso e atributos. Nunca sobrescreve: acrescenta " (2)", " (3)"... Devolve o caminho criado.
+		/// </summary>
+		public static string CopyToChosenFolder(string source, string destFolder) {
+			Directory.CreateDirectory(destFolder);
+			string dest = System.IO.Path.Combine(destFolder, System.IO.Path.GetFileName(source));
+			if (File.Exists(dest)) {
+				string name = System.IO.Path.GetFileNameWithoutExtension(dest), ext = System.IO.Path.GetExtension(dest);
+				for (int i = 2; File.Exists(dest); i++)
+					dest = System.IO.Path.Combine(destFolder, $"{name} ({i}){ext}");
+			}
+			File.Copy(source, dest, overwrite: false);
+			try {
+				var info = new FileInfo(source);
+				File.SetAttributes(dest, FileAttributes.Normal);
+				File.SetCreationTimeUtc(dest, info.CreationTimeUtc);
+				File.SetLastWriteTimeUtc(dest, info.LastWriteTimeUtc);
+				File.SetLastAccessTimeUtc(dest, info.LastAccessTimeUtc);
+				File.SetAttributes(dest, info.Attributes);
+			}
+			catch { /* datas já vêm do File.Copy; ajuste fino é só reforço */ }
+			return dest;
 		}
 
 		/// <summary>

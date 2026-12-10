@@ -36,8 +36,11 @@ namespace VDF.GUI.ViewModels {
 		public string DestFolder { get; }
 		public bool IsReverse { get; }
 		public string Name => File.FileName;
-		public string RelativePath => File.PossibleMatchInB == null ? File.RelativePath
-			: File.RelativePath + "   ·   " + string.Format(App.Lang["Missing.PossibleInB"], System.IO.Path.GetFileName(File.PossibleMatchInB));
+		public string RelativePath => File.RelativePath;
+		bool _PossibleDismissed;
+		public bool HasPossibleMatch => File.PossibleMatchInB != null && !_PossibleDismissed;
+		public void DismissPossible() { _PossibleDismissed = true; this.RaisePropertyChanged(nameof(HasPossibleMatch)); }
+		public string PossibleTip => File.PossibleMatchInB == null ? string.Empty : string.Format(App.Lang["Missing.PossibleInB"], System.IO.Path.GetFileName(File.PossibleMatchInB));
 		public string SizeText { get; }
 		public string DurationText { get; }
 		bool _Copied;
@@ -335,6 +338,38 @@ namespace VDF.GUI.ViewModels {
 				string dest = await Task.Run(() => MissingFilesAnalyzer.CopyToFolderB(row.File, row.DestFolder));
 				row.Copied = true;
 				Logger.Instance.Info($"Copiado: {dest}");
+			}
+			catch (Exception ex) {
+				await MessageBoxService.Show(string.Format(CultureInfo.CurrentCulture, App.Lang["Missing.CopyFailed"], ex.Message));
+			}
+		});
+
+		/// <summary>Abre a comparação de quadros A x B; o usuário diz se é a mesma obra.</summary>
+		public ReactiveCommand<MissingRowVM, Unit> ComparePossibleCommand => ReactiveCommand.CreateFromTask<MissingRowVM>(async row => {
+			var f = row.File;
+			if (f.PossibleMatchInB == null) return;
+			var win = new PossibleMatchWindow(f.Path, f.Duration.TotalSeconds, f.PossibleMatchInB, f.PossibleMatchInBSeconds) { Icon = ApplicationHelpers.MainWindow.Icon };
+			string? answer = await win.ShowDialog<string?>(ApplicationHelpers.MainWindow);
+			if (answer == "same") {
+				ignoredMissing.Add(f.Path);
+				(row.IsReverse ? MissingReverseItems : MissingItems).Remove(row);
+				RaiseMissingEmptyChanged();
+			}
+			else if (answer == "different")
+				row.DismissPossible();
+		});
+
+		/// <summary>"Copiar para…": escolhe a pasta de destino; a cópia mantém datas de criação/modificação.</summary>
+		public ReactiveCommand<MissingRowVM, Unit> CopyMissingToCommand => ReactiveCommand.CreateFromTask<MissingRowVM>(async row => {
+			var paths = await PickerDialogUtils.OpenDialogPicker(new FolderPickerOpenOptions {
+				AllowMultiple = false,
+				Title = App.Lang["Missing.CopyToTitle"]
+			});
+			if (paths == null || paths.Count == 0) return;
+			try {
+				string dest = await Task.Run(() => MissingFilesAnalyzer.CopyToChosenFolder(row.File.Path, paths[0]));
+				Logger.Instance.Info($"Copiado: {dest}");
+				await MessageBoxService.Show(string.Format(CultureInfo.CurrentCulture, App.Lang["Missing.CopiedTo"], dest));
 			}
 			catch (Exception ex) {
 				await MessageBoxService.Show(string.Format(CultureInfo.CurrentCulture, App.Lang["Missing.CopyFailed"], ex.Message));
