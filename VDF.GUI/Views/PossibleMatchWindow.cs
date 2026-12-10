@@ -21,9 +21,9 @@ namespace VDF.GUI.Views {
 
 		public PossibleMatchWindow(string pathA, double secondsA, string pathB, double secondsB) {
 			Title = App.Lang["Missing.Cmp.Title"];
-			Width = 900;
-			Height = 640;
-			CanResize = true;
+			Width = 880;
+			SizeToContent = SizeToContent.Height;
+			CanResize = false;
 			WindowStartupLocation = WindowStartupLocation.CenterOwner;
 			Background = new SolidColorBrush(Color.Parse("#EAF2FC"));
 
@@ -48,7 +48,7 @@ namespace VDF.GUI.Views {
 			var dock = new DockPanel();
 			DockPanel.SetDock(buttons, Dock.Bottom);
 			dock.Children.Add(buttons);
-			dock.Children.Add(new ScrollViewer { Content = root });
+			dock.Children.Add(root);
 			Content = dock;
 		}
 
@@ -60,7 +60,7 @@ namespace VDF.GUI.Views {
 				info = $"{label}: {fi.Name}   ·   {fi.Length.BytesToString()}   ·   {TimeSpan.FromSeconds(seconds):hh\\:mm\\:ss}";
 			}
 			catch { }
-			panel.Children.Add(new TextBlock { Text = info, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, Foreground = new SolidColorBrush(Color.Parse("#0B2E63")) });
+			panel.Children.Add(new TextBlock { Text = info, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse("#0B2E63")) });
 			var frames = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
 			foreach (double f in Fractions) {
 				var img = new Image { Stretch = Stretch.Uniform, Width = 270, Height = 170 };
