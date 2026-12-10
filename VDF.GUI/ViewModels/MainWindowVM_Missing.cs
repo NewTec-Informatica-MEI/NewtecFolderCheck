@@ -259,12 +259,15 @@ namespace VDF.GUI.ViewModels {
 			PresentItems.Clear();
 			var summary = new List<string>();
 			var unanalyzed = new List<UnanalyzedFile>();
+			var snap = new MissingSnapshot();
 
 			if (direction is MissingDirection.AtoB or MissingDirection.Both) {
 				var fwd = MissingFilesAnalyzer.Analyze(sources, targets, dupes, audio);
 				foreach (var m in fwd.Missing.Where(m => !ignoredMissing.Contains(m.Path)))
 					MissingItems.Add(new MissingRowVM(m, targets[0], isReverse: false));
 				foreach (var p in fwd.Present) PresentItems.Add(new PresentRowVM(p));
+				snap.Forward.AddRange(fwd.Missing); snap.Present.AddRange(fwd.Present);
+				snap.ForwardTotal = fwd.TotalInA; snap.ForwardPresent = fwd.Present.Count; snap.ForwardUnanalyzed = fwd.Unanalyzed.Count;
 				unanalyzed.AddRange(fwd.Unanalyzed);
 				summary.Add(string.Format(CultureInfo.CurrentCulture, App.Lang["Missing.SummaryForward"],
 					fwd.TotalInA, fwd.Present.Count, MissingItems.Count, fwd.Unanalyzed.Count));
@@ -275,6 +278,8 @@ namespace VDF.GUI.ViewModels {
 				foreach (var m in rev.Missing.Where(m => !ignoredMissing.Contains(m.Path)))
 					MissingReverseItems.Add(new MissingRowVM(m, sources[0], isReverse: true));
 				unanalyzed.AddRange(rev.Unanalyzed);
+				snap.Reverse.AddRange(rev.Missing);
+				snap.ReverseTotal = rev.TotalInA; snap.ReversePresent = rev.Present.Count; snap.ReverseUnanalyzed = rev.Unanalyzed.Count;
 				summary.Add(string.Format(CultureInfo.CurrentCulture, App.Lang["Missing.SummaryReverse"],
 					rev.TotalInA, rev.Present.Count, MissingReverseItems.Count, rev.Unanalyzed.Count));
 				MissingReverseCopyInfo = string.Format(CultureInfo.CurrentCulture, App.Lang["Missing.CopyDest"], sources[0]);
@@ -289,6 +294,8 @@ namespace VDF.GUI.ViewModels {
 			ShowUnanalyzedList = false;
 			HasMissingReport = true;
 			RaiseMissingEmptyChanged();
+			snap.Unanalyzed.AddRange(unanalyzed.DistinctBy(u => u.Path));
+			SaveMissingResult(snap, sources.ToList(), targets.ToList(), direction, audio);
 			ActiveShellView = ShellView.Missing;
 		}
 

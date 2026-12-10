@@ -31,6 +31,7 @@ namespace VDF.GUI.Data {
 	[JsonSerializable(typeof(CustomSelectionData))]
 	[JsonSerializable(typeof(CleanupDryRunReport))]
 	[JsonSerializable(typeof(List<PendingScan>))]
+	[JsonSerializable(typeof(MissingSnapshot))]
 	internal partial class GuiJsonContext : JsonSerializerContext { }
 
 	/// <summary>

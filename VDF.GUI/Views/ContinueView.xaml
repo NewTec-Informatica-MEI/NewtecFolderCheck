@@ -19,12 +19,12 @@
                 <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,10,0">
                   <TextBlock FontWeight="SemiBold" Foreground="#0B2E63" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
                   <TextBlock FontSize="11" Foreground="#52688A" Text="{Binding Detail}" />
-                  <ProgressBar Minimum="0" Maximum="100" Height="5" Value="{Binding Percent}" />
+                  <ProgressBar Minimum="0" Maximum="100" Height="5" Value="{Binding Percent}" IsVisible="{Binding IsPaused}" />
                 </StackPanel>
                 <Button Grid.Column="1" Classes="solid" Margin="0,0,8,0" VerticalAlignment="Center" Padding="14,6"
                         Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).ContinuePendingCommand}"
                         CommandParameter="{Binding}"
-                        Content="{Binding Source={x:Static local:App.Lang}, Path=[Continue.Resume]}" />
+                        Content="{Binding ResumeText}" />
                 <Button Grid.Column="2" VerticalAlignment="Center" Padding="12,6"
                         Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).DiscardPendingCommand}"
                         CommandParameter="{Binding}"

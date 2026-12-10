@@ -20,6 +20,11 @@ namespace VDF.GUI.Data {
 		public long Done { get; set; }
 		public long Total { get; set; }
 		public DateTime UpdatedUtc { get; set; } = DateTime.UtcNow;
+		/// <summary>Arquivo (em "Resultados") com a lista pronta de uma comparação de faltantes já concluída; vazio = escaneamento pausado.</summary>
+		public string ResultFile { get; set; } = string.Empty;
+		public int ResultMissing { get; set; }
+		public int ResultPresent { get; set; }
+		public bool IsResult => !string.IsNullOrEmpty(ResultFile);
 
 		public bool IsMissing => Kind.StartsWith("Miss", StringComparison.Ordinal);
 		public bool IsAudio => Kind.EndsWith("Audio", StringComparison.Ordinal);
@@ -27,6 +32,20 @@ namespace VDF.GUI.Data {
 		/// <summary>Todas as pastas envolvidas, sem repetição.</summary>
 		public IEnumerable<string> AllFolders() =>
 			(IsMissing ? Sources.Concat(Targets) : Folders).Distinct(StringComparer.OrdinalIgnoreCase);
+	}
+
+	/// <summary>Lista pronta de "Localizar Faltantes", guardada em arquivo para reabrir depois sem escanear de novo.</summary>
+	public sealed class MissingSnapshot {
+		public List<VDF.Core.MissingFile> Forward { get; set; } = new();
+		public List<VDF.Core.MissingFile> Reverse { get; set; } = new();
+		public List<VDF.Core.PresentFile> Present { get; set; } = new();
+		public List<VDF.Core.UnanalyzedFile> Unanalyzed { get; set; } = new();
+		public int ForwardTotal { get; set; }
+		public int ForwardPresent { get; set; }
+		public int ForwardUnanalyzed { get; set; }
+		public int ReverseTotal { get; set; }
+		public int ReversePresent { get; set; }
+		public int ReverseUnanalyzed { get; set; }
 	}
 
 	/// <summary>Guarda a lista de escaneamentos pendentes em PendingScans.json (pasta de dados do programa).</summary>
@@ -60,9 +79,23 @@ namespace VDF.GUI.Data {
 			}
 		}
 
+		public static string ResultsFolder => Path.Combine(CoreUtils.CurrentFolder, "Resultados");
+
+		public static void SaveSnapshot(string file, MissingSnapshot snap) {
+			Directory.CreateDirectory(ResultsFolder);
+			File.WriteAllText(Path.Combine(ResultsFolder, file), JsonSerializer.Serialize(snap, GuiJsonContext.Default.MissingSnapshot));
+		}
+
+		public static MissingSnapshot? LoadSnapshot(string file) {
+			try { return JsonSerializer.Deserialize(File.ReadAllText(Path.Combine(ResultsFolder, file)), GuiJsonContext.Default.MissingSnapshot); }
+			catch { return null; }
+		}
+
 		public static void Remove(string id) {
 			lock (Gate) {
 				var list = Load();
+				foreach (var s in list.Where(s => s.Id == id && s.IsResult))
+					try { File.Delete(Path.Combine(ResultsFolder, s.ResultFile)); } catch { }
 				if (list.RemoveAll(s => s.Id == id) > 0) Write(list);
 			}
 		}

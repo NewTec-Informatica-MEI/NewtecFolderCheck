@@ -89,9 +89,78 @@ namespace VDF.GUI.ViewModels {
 			RefreshPendingScans();
 		}
 
+		/// <summary>Guarda a lista pronta de faltantes na Continuação (some só quando o usuário descartar).</summary>
+		void SaveMissingResult(MissingSnapshot snap, List<string> sources, List<string> targets, MissingDirection direction, bool audio) {
+			try {
+				string kind = KindOf(true, audio);
+				foreach (var old in PendingScanStore.Load().Where(s => s.IsResult && s.Kind == kind && s.Direction == direction.ToString()
+						&& s.Sources.SequenceEqual(sources) && s.Targets.SequenceEqual(targets)))
+					PendingScanStore.Remove(old.Id);
+				var scan = new PendingScan {
+					Kind = kind, Sources = sources, Targets = targets, Direction = direction.ToString(),
+					ResultMissing = snap.Forward.Count + snap.Reverse.Count,
+					ResultPresent = snap.Present.Count,
+				};
+				scan.ResultFile = scan.Id + ".json";
+				PendingScanStore.SaveSnapshot(scan.ResultFile, snap);
+				PendingScanStore.Upsert(scan);
+				RefreshPendingScans();
+			}
+			catch { /* a Continuação é um extra: falhar aqui não pode atrapalhar o resultado na tela */ }
+		}
+
+		void RestoreMissingResult(PendingScan scan) {
+			var snap = PendingScanStore.LoadSnapshot(scan.ResultFile);
+			if (snap == null) {
+				_ = MessageBoxService.Show(App.Lang["Continue.ResultGone"]);
+				return;
+			}
+			var dir = Enum.TryParse<MissingDirection>(scan.Direction, out var d) ? d : MissingDirection.AtoB;
+			ScanKindAudio = scan.IsAudio;
+			MissingSourceFolders.Clear();
+			foreach (var f in scan.Sources) MissingSourceFolders.Add(f);
+			MissingTargetFolders.Clear();
+			foreach (var f in scan.Targets) MissingTargetFolders.Add(f);
+			SetMissingDirection(dir);
+			MissingItems.Clear(); MissingReverseItems.Clear(); PresentItems.Clear(); UnanalyzedItems.Clear();
+			var summary = new List<string>();
+			bool Keep(VDF.Core.MissingFile m) => File.Exists(m.Path) && !ignoredMissing.Contains(m.Path);
+			if (dir is MissingDirection.AtoB or MissingDirection.Both) {
+				foreach (var m in snap.Forward.Where(Keep)) {
+					var row = new MissingRowVM(m, scan.Targets[0], isReverse: false);
+					row.Copied = File.Exists(Path.Combine(scan.Targets[0], m.RelativePath));
+					MissingItems.Add(row);
+				}
+				foreach (var p in snap.Present) PresentItems.Add(new PresentRowVM(p));
+				summary.Add(string.Format(System.Globalization.CultureInfo.CurrentCulture, App.Lang["Missing.SummaryForward"],
+					snap.ForwardTotal, snap.ForwardPresent, MissingItems.Count, snap.ForwardUnanalyzed));
+				MissingForwardCopyInfo = string.Format(System.Globalization.CultureInfo.CurrentCulture, App.Lang["Missing.CopyDest"], scan.Targets[0]);
+			}
+			if (dir is MissingDirection.BtoA or MissingDirection.Both) {
+				foreach (var m in snap.Reverse.Where(Keep)) {
+					var row = new MissingRowVM(m, scan.Sources[0], isReverse: true);
+					row.Copied = File.Exists(Path.Combine(scan.Sources[0], m.RelativePath));
+					MissingReverseItems.Add(row);
+				}
+				summary.Add(string.Format(System.Globalization.CultureInfo.CurrentCulture, App.Lang["Missing.SummaryReverse"],
+					snap.ReverseTotal, snap.ReversePresent, MissingReverseItems.Count, snap.ReverseUnanalyzed));
+				MissingReverseCopyInfo = string.Format(System.Globalization.CultureInfo.CurrentCulture, App.Lang["Missing.CopyDest"], scan.Sources[0]);
+			}
+			ShowMissingForward = dir is MissingDirection.AtoB or MissingDirection.Both;
+			ShowMissingReverse = dir is MissingDirection.BtoA or MissingDirection.Both;
+			MissingSummary = string.Join("\n", summary);
+			foreach (var u in snap.Unanalyzed) UnanalyzedItems.Add(new UnanalyzedRowVM(u));
+			ShowUnanalyzedList = false;
+			HasMissingReport = true;
+			RaiseMissingEmptyChanged();
+			ActiveShellView = ShellView.Missing;
+			this.RaisePropertyChanged(nameof(ModeTitle));
+		}
+
 		public ReactiveCommand<PendingScanRowVM, Unit> ContinuePendingCommand => ReactiveCommand.CreateFromTask<PendingScanRowVM>(async row => {
 			if (IsBusy || IsScanning) return;
 			var scan = row.Scan;
+			if (scan.IsResult) { RestoreMissingResult(scan); return; }
 			var gone = scan.AllFolders().Where(p => !Directory.Exists(p)).ToList();
 			if (gone.Count > 0) {
 				await MessageBoxService.Show(App.Lang["Continue.FolderGone"] + Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, gone));
@@ -142,8 +211,20 @@ namespace VDF.GUI.ViewModels {
 			}
 		}
 
+		public bool IsResult => Scan.IsResult;
+		public bool IsPaused => !Scan.IsResult;
+		public string ResumeText => App.Lang[Scan.IsResult ? "Continue.OpenResult" : "Continue.Resume"];
+
 		public string Detail {
 			get {
+				if (Scan.IsResult) {
+					var span = DateTime.UtcNow - Scan.UpdatedUtc;
+					string agoText = span.TotalMinutes < 2 ? App.Lang["Continue.JustNow"]
+						: span.TotalHours < 1 ? string.Format(App.Lang["Continue.MinutesAgo"], (int)span.TotalMinutes)
+						: span.TotalDays < 1 ? string.Format(App.Lang["Continue.HoursAgo"], (int)span.TotalHours)
+						: string.Format(App.Lang["Continue.DaysAgo"], (int)span.TotalDays);
+					return string.Format(App.Lang["Continue.ResultDetail"], Scan.ResultMissing, Scan.ResultPresent) + " · " + agoText;
+				}
 				string progress = Scan.Total > 0
 					? string.Format(App.Lang["Continue.Progress"], Scan.Done.ToString("N0"), Scan.Total.ToString("N0"))
 					: App.Lang["Continue.NoProgress"];
