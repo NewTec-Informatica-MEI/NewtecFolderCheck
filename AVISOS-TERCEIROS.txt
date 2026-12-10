@@ -1,0 +1,18 @@
+﻿Newtec Folder Check - avisos de componentes de terceiros
+
+Este programa e baseado no Video Duplicate Finder (autor: 0x90d, https://github.com/0x90d/videoduplicatefinder),
+licenciado sob a GNU Affero General Public License v3 (texto completo em LICENSE.txt).
+
+Componentes distribuidos junto com o programa:
+
+- FFmpeg (ffmpeg.exe, ffprobe.exe) - versao n9.1-16-gc287508b84, compilacao LGPL (sem componentes GPL)
+  Licenca: GNU LGPL v2.1 ou posterior. Codigo-fonte: https://ffmpeg.org/ (commit c287508b84);
+  scripts da compilacao: https://github.com/FFmpeg-Builds/FFmpeg-Builds
+  O FFmpeg roda como programa separado e pode ser substituido pelo usuario por outra versao compativel.
+- Modelo de IA DINOv2-small (dinov2-small-int8.onnx), exportacao ONNX de Xenova/dinov2-small - Apache License 2.0
+- ONNX Runtime (Microsoft) - MIT
+- Avalonia UI, SkiaSharp, ReactiveUI, DynamicData, MemoryPack, System.CommandLine - MIT
+- FFmpeg.AutoGen - LGPL v3
+- Actipro Avalonia (ActiproSoftware.Controls.Avalonia) - produto gratuito da Actipro Software LLC,
+  redistribuido conforme o contrato de licenca do fabricante (https://www.actiprosoftware.com/)
+

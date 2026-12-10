@@ -1,0 +1,338 @@
+<Window
+    x:Class="VDF.GUI.Views.MainWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Settings="clr-namespace:VDF.GUI.Data;assembly=NewtecFolderCheck"
+    xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
+    xmlns:controls="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls"
+    xmlns:ctl="clr-namespace:VDF.GUI.Controls;assembly=NewtecFolderCheck"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Xaml.Behaviors.Interactivity"
+    xmlns:ic="clr-namespace:Avalonia.Xaml.Interactions.Custom;assembly=Xaml.Behaviors.Interactions.Custom"
+    xmlns:local="clr-namespace:VDF.GUI;assembly=NewtecFolderCheck"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:media="clr-namespace:Avalonia.Media;assembly=Avalonia.Base"
+    xmlns:mvvm="clr-namespace:VDF.GUI.Mvvm;assembly=NewtecFolderCheck"
+    xmlns:presenters="clr-namespace:Avalonia.Controls.Presenters;assembly=Avalonia.Controls"
+    xmlns:utils="clr-namespace:VDF.GUI.Utils;assembly=NewtecFolderCheck"
+    xmlns:views="clr-namespace:VDF.GUI.Views;assembly=NewtecFolderCheck"
+    xmlns:vm="clr-namespace:VDF.GUI.ViewModels;assembly=NewtecFolderCheck"
+    x:DataType="vm:MainWindowVM"
+    x:Name="MainWindow"
+    Width="900"
+    Height="530"
+    MinWidth="750"
+    MinHeight="450"
+    d:DesignHeight="750"
+    d:DesignWidth="900"
+    BorderBrush="{actipro:ThemeResource ButtonForegroundBrush}"
+    BorderThickness="1"
+    CanMaximize="False"
+    CanResize="False"
+    ExtendClientAreaToDecorationsHint="True"
+    RequestedThemeVariant="Light"
+    FontSize="12.5"
+    Icon="/Assets/icon.ico"
+    WindowStartupLocation="CenterScreen"
+    mc:Ignorable="d">
+    <Window.Title>
+        <!-- Localized app title plus the build identity (e.g. "… 4.1.0 (a225a45)").
+             Releases roll to one tag, so the commit is the meaningful version. -->
+        <MultiBinding StringFormat="{}{0}  —  {1}">
+            <Binding Path="[App.Title]" Source="{x:Static local:App.Lang}" />
+            <Binding Source="{x:Static utils:VersionInfo.ShortDisplay}" />
+        </MultiBinding>
+    </Window.Title>
+    <Window.Resources>
+        <mvvm:ExtraShortDateTimeConverter x:Key="ExtraShortDateTimeConverter" />
+        <mvvm:SimilarityToFormattedConverter x:Key="SimilarityToFormattedConverter" />
+        <mvvm:MetricDisplayConverter x:Key="MetricDisplayConverter" />
+        <mvvm:ShowSkeletonConverter x:Key="ShowSkeletonConverter" />
+    </Window.Resources>
+    <Window.Styles>
+        <!-- Avalonia 12 draws managed caption buttons when the client area is extended
+             (ExtendClientAreaChromeHints/PreferSystemChrome no longer exists). Its button
+             set includes a full-screen toggle Windows chrome never had. Hiding it via
+             Button#PART_FullScreenButton works but leaves the remaining buttons offset
+             from the window edge, which looks worse — so the button stays for now. -->
+        <!-- Caption buttons: only minimize and close (no maximize / full-screen), floating with a gap above and below. -->
+        <Style Selector="Button#PART_FullScreenButton, Button#PART_RestoreButton, Button#PART_MaximizeButton">
+            <Setter Property="IsVisible" Value="False" />
+            <Setter Property="Width" Value="0" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="Button#PART_MinimizeButton, Button#PART_CloseButton">
+            <Setter Property="Height" Value="22" />
+            <Setter Property="MinHeight" Value="22" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,3,3,3" />
+        </Style>
+        <Style Selector="Button.hyperlink">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <TextBlock Text="{TemplateBinding Content}" TextDecorations="Underline">
+                        <TextBlock.Styles>
+                            <Style Selector="TextBlock:pointerover">
+                                <Setter Property="Foreground" Value="{actipro:ThemeResource ControlBackgroundBrushEmphasizedAccent}" />
+                            </Style>
+                        </TextBlock.Styles>
+                    </TextBlock>
+                </ControlTemplate>
+            </Setter>
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <!-- ===== Visual Newtec: botoes de navegacao na faixa azul ===== -->
+        <Style Selector="Button.navlink">
+            <Setter Property="Background" Value="#33FFFFFF" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="#55FFFFFF" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,7" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.navlink /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#33FFFFFF" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#66FFFFFF" />
+        </Style>
+        <Style Selector="Button.navlink:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#66FFFFFF" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.navlink:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#88FFFFFF" />
+        </Style>
+        <!-- ===== Botoes gerais: arredondados, claros, texto forte ===== -->
+        <Style Selector="Button:not(.navlink):not(.hyperlink):not(.solid)">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="14,7" />
+        </Style>
+        <Style Selector="Button:not(.navlink):not(.hyperlink):not(.solid) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#F4F9FF" />
+            <Setter Property="BorderBrush" Value="#7FA9DA" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="#0B2E63" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button:not(.navlink):not(.hyperlink):not(.solid):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#DDEBFC" />
+            <Setter Property="BorderBrush" Value="#1E6FD9" />
+        </Style>
+        <Style Selector="Button:not(.navlink):not(.hyperlink):not(.solid):disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#EEF2F7" />
+            <Setter Property="Foreground" Value="#8A97A8" />
+            <Setter Property="BorderBrush" Value="#C9D4E2" />
+        </Style>
+        <!-- Botao de acao principal (Escanear / Comparar) -->
+        <Style Selector="Button.solid">
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="Button.solid /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Offset="0" Color="#2F86F0" />
+                    <GradientStop Offset="1" Color="#0F4FB5" />
+                </LinearGradientBrush>
+            </Setter>
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#0B3C8C" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+        <Style Selector="Button.solid:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#2A7BE0" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </Window.Styles>
+    <!-- Wraps everything, so that it is an ancestor of whatever has keyboard focus: the one
+         place a screen reader is sure to hear an announcement from (see AnnouncerHost). -->
+    <ctl:AnnouncerHost x:Name="Announcer">
+    <Border BorderBrush="{DynamicResource SystemControlBackgroundChromeMediumBrush}" BorderThickness="2">
+        <Grid>
+            <controls:ExperimentalAcrylicBorder
+                x:Name="ExperimentalAcrylicBorderBackgroundWhite"
+                IsHitTestVisible="False"
+                IsVisible="False">
+                <controls:ExperimentalAcrylicBorder.Material>
+                    <media:ExperimentalAcrylicMaterial BackgroundSource="Digger" TintColor="White" />
+                </controls:ExperimentalAcrylicBorder.Material>
+            </controls:ExperimentalAcrylicBorder>
+            <controls:ExperimentalAcrylicBorder
+                x:Name="ExperimentalAcrylicBorderBackgroundBlack"
+                IsHitTestVisible="False"
+                IsVisible="False">
+                <controls:ExperimentalAcrylicBorder.Material>
+                    <media:ExperimentalAcrylicMaterial BackgroundSource="Digger" TintColor="Black" />
+                </controls:ExperimentalAcrylicBorder.Material>
+            </controls:ExperimentalAcrylicBorder>
+            <TextBlock
+                x:Name="TextBlockWindowTitle"
+                Margin="0,4,0,0"
+                HorizontalAlignment="Center"
+                IsHitTestVisible="false"
+                Text="{Binding #MainWindow.Title}" />
+            <!-- ===== Faixa de topo Newtec ===== -->
+            <Border x:Name="NewtecBanner" Height="84" Margin="2,30,2,0" VerticalAlignment="Top" IsHitTestVisible="False" ClipToBounds="True">
+                <Viewbox Stretch="UniformToFill">
+                    <Canvas Width="1920" Height="204">
+                        <Image Source="avares://NewtecFolderCheck/Assets/banner.png" Width="1920" Height="204" Stretch="Fill" />
+                        <TextBlock Canvas.Left="319" Canvas.Top="116" IsHitTestVisible="False" FontSize="31" FontWeight="SemiBold" Foreground="White">
+                          <Run Text="{Binding Source={x:Static local:App.Lang}, Path=[Shell.Tagline1]}" />
+                          <Run Foreground="#2BC6F6" Text="{Binding Source={x:Static local:App.Lang}, Path=[Shell.Tagline2]}" />
+                        </TextBlock>
+                    </Canvas>
+                </Viewbox>
+            </Border>
+            <!-- Titlebar nav links (mockup .navlink): right-aligned before the caption
+                 buttons; contextual per shell view. The strip only holds the buttons, so
+                 the rest of the titlebar stays a drag region. -->
+            <StackPanel
+                x:Name="TitlebarNav"
+                Height="40"
+                Margin="0,60,18,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Orientation="Horizontal"
+                Spacing="8">
+                <!-- "New scan" returns to the Setup screen (discarding the shown results)
+                     instead of immediately rescanning with the current settings. -->
+                <Button
+                    Classes="navlink"
+                    Command="{Binding NewScanCommand}"
+                    Content="{Binding Source={x:Static local:App.Lang}, Path=[Shell.NewScan]}"
+                    IsVisible="{Binding ShowNavNewScan}" />
+                <Button
+                    Classes="navlink"
+                    Command="{Binding ShowShellViewCommand}"
+                    CommandParameter="Home"
+                    Content="{Binding Source={x:Static local:App.Lang}, Path=[Home.Menu]}"
+                    IsVisible="{Binding ShowNavHome}" />
+                <Button
+                    Classes="navlink"
+                    Command="{Binding ShowShellViewCommand}"
+                    CommandParameter="Continue"
+                    IsVisible="{Binding ShowNavContinue}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock VerticalAlignment="Center" Text="{Binding Source={x:Static local:App.Lang}, Path=[Continue.Nav]}" />
+                        <Border Background="#F4B400" CornerRadius="9" Padding="6,0" VerticalAlignment="Center">
+                            <TextBlock FontSize="11" FontWeight="Bold" Foreground="#3A2A00" Text="{Binding PendingCountText}" />
+                        </Border>
+                    </StackPanel>
+                </Button>
+                <Button
+                    Classes="navlink"
+                    Command="{Binding ShowShellViewCommand}"
+                    CommandParameter="Settings"
+                    Content="{Binding Source={x:Static local:App.Lang}, Path=[MainWindow.Tab.Settings]}"
+                    IsVisible="{Binding ShowNavSettings}" />
+                <Button
+                    Classes="navlink"
+                    Command="{Binding ShowShellViewCommand}"
+                    CommandParameter="Log"
+                    Content="{Binding Source={x:Static local:App.Lang}, Path=[MainWindow.Tab.Log]}"
+                    IsVisible="{Binding ShowNavLog}" />
+            </StackPanel>
+            <Grid x:Name="MainContentGrid" Margin="2,114,2,2">
+                <Grid.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Offset="0" Color="#E3EFFC" />
+                        <GradientStop Offset="1" Color="#BCD8F6" />
+                    </LinearGradientBrush>
+                </Grid.Background>
+                <Grid IsVisible="{Binding IsShellMainVisible}">
+                        <Grid>
+                            <!-- Disabled while the busy curtain covers it: the curtain alone only
+                                 stops the mouse, Tab walked straight into the views below and
+                                 Space / Delete there acted in the middle of a running operation.
+                                 Same condition as the curtain's IsVisible, inverted. -->
+                            <Grid x:Name="BusyCoveredViews">
+                                <Grid.IsEnabled>
+                                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                        <Binding Path="!IsBusy" />
+                                        <Binding Path="IsScanning" />
+                                    </MultiBinding>
+                                </Grid.IsEnabled>
+                                <!-- One window, three states: Setup → Scanning → Review (stage 2).
+                                     The legacy menu bar and stats row are gone (stage 7): stateless
+                                     commands live in the titlebar ⋯ menu, selection tools in the
+                                     Review toolbar, stats in the Review statusline. -->
+                                <views:SetupView IsVisible="{Binding IsSetupState}" />
+                                <views:ScanningView IsVisible="{Binding IsScanningState}" />
+                                <views:DuplicateResultsView
+                                    x:Name="NewResultsView"
+                                    IsVisible="{Binding IsReviewState}" />
+                            </Grid>
+                            <Grid x:Name="BusyIndicator">
+                                <!-- Scans render in the window center (Scanning state) — the busy
+                                     curtain only covers non-scan operations (delete, import, …). -->
+                                <Grid.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                        <Binding Path="IsBusy" />
+                                        <Binding Path="!IsScanning" />
+                                    </MultiBinding>
+                                </Grid.IsVisible>
+                                <!-- Curtain: fades the view underneath and swallows its input;
+                                     kept as a sibling so the panel itself stays fully opaque. -->
+                                <Border Background="{actipro:ThemeResource Container1BackgroundBrush}" Opacity="{DynamicResource VdfTextDim85Opacity}" />
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ProgressBar
+                                        Height="10"
+                                        MaxWidth="200"
+                                        BorderBrush="LimeGreen"
+                                        BorderThickness="1"
+                                        AutomationProperties.Name="{Binding Source={x:Static local:App.Lang}, Path=[MainWindow.Busy.PleaseWait]}"
+                                        Minimum="0"
+                                        Maximum="100"
+                                        Value="{Binding BusyProgressPercent}">
+                                        <ProgressBar.IsIndeterminate>
+                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                <Binding Path="IsBusy" />
+                                                <Binding Path="BusyProgressIsIndeterminate" />
+                                            </MultiBinding>
+                                        </ProgressBar.IsIndeterminate>
+                                    </ProgressBar>
+                                    <TextBlock
+                                        Margin="0,10,0,0"
+                                        HorizontalAlignment="Center"
+                                        FontSize="14"
+                                        FontWeight="ExtraBold"
+                                        Text="{Binding Source={x:Static local:App.Lang}, Path=[MainWindow.Busy.PleaseWait]}" />
+                                    <TextBlock
+                                        Name="LblBusyIndicator"
+                                        Margin="0,10,0,0"
+                                        HorizontalAlignment="Center"
+                                        FontSize="14"
+                                        Text="{Binding IsBusyOverlayText}" />
+                                    <Button
+                                        x:Name="BusyCancelButton"
+                                        Margin="0,15,0,0"
+                                        HorizontalAlignment="Center"
+                                        Command="{Binding CancelBusyCommand}"
+                                        Content="{Binding Source={x:Static local:App.Lang}, Path=[Dialog.Cancel]}"
+                                        IsVisible="{Binding IsBusyCancelable}" />
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                </Grid>
+                <views:SettingsView IsVisible="{Binding IsShellSettingsVisible}" />
+                <views:LogView IsVisible="{Binding IsShellLogVisible}" />
+                <views:MissingView IsVisible="{Binding IsShellMissingVisible}" />
+                <views:ContinueView IsVisible="{Binding IsShellContinueVisible}" />
+            </Grid>
+            <!-- Menu inicial: fica abaixo do mesmo cabeçalho das outras telas -->
+            <views:HomeView Margin="2,114,2,2" IsVisible="{Binding IsShellHomeVisible}" />
+            <!-- Aviso de licença: pequeno e discreto, no canto inferior direito -->
+            <Button HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,6,4" Padding="4,0"
+                    MinHeight="0" MinWidth="0" FontSize="10" Opacity="0.3" Background="Transparent" BorderThickness="0"
+                    Content="©" Command="{Binding ShowLicenseCommand}" />
+        </Grid>
+    </Border>
+    </ctl:AnnouncerHost>
+
+</Window>

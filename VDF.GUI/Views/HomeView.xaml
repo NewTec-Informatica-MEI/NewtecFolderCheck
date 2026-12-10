@@ -1,0 +1,64 @@
+<UserControl
+    x:Class="VDF.GUI.Views.HomeView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:VDF.GUI;assembly=NewtecFolderCheck"
+    xmlns:vm="clr-namespace:VDF.GUI.ViewModels;assembly=NewtecFolderCheck"
+    x:DataType="vm:MainWindowVM">
+  <!-- Layout desenhado em 1920x1080 sobre a imagem-modelo; o Viewbox escala tudo junto,
+       então os botões continuam alinhados com a arte em qualquer tamanho de janela. -->
+  <UserControl.Styles>
+    <Style Selector="Button.homecard">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="CornerRadius" Value="22" />
+    </Style>
+    <Style Selector="Button.homecard /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="22" />
+    </Style>
+    <Style Selector="Button.homecard:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#241E78F0" />
+    </Style>
+    <Style Selector="Button.homecard:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#3C1E78F0" />
+    </Style>
+  </UserControl.Styles>
+  <Grid Background="#E9F2FC">
+    <Viewbox Stretch="Uniform">
+      <Canvas Width="1920" Height="832">
+        <Image Source="avares://NewtecFolderCheck/Assets/home_bg.png" Width="1920" Height="832" Stretch="Fill" IsHitTestVisible="False" />
+        <TextBlock Canvas.Left="84" Canvas.Top="44" IsHitTestVisible="False" FontSize="62" FontWeight="Bold" Foreground="#0B2E63"
+                   Text="{Binding Source={x:Static local:App.Lang}, Path=[Home.Title]}" />
+        <TextBlock Canvas.Left="86" Canvas.Top="124" IsHitTestVisible="False" FontSize="28" FontWeight="Medium" Foreground="#1B3B6B"
+                   Text="{Binding Source={x:Static local:App.Lang}, Path=[Home.Hint]}" />
+      <Button Classes="homecard" Canvas.Left="93" Canvas.Top="209" Width="848" Height="231"
+              Command="{Binding OpenModeCommand}" CommandParameter="DupVideo" />
+      <TextBlock Canvas.Left="365" Canvas.Top="261" IsHitTestVisible="False" FontSize="40" FontWeight="Bold" Foreground="#0B2E63"
+                 Text="{Binding Source={x:Static local:App.Lang}, Path=[Home.CardDup]}" />
+      <TextBlock Canvas.Left="369" Canvas.Top="327" IsHitTestVisible="False" FontSize="34" FontWeight="SemiBold" Foreground="#1E78F0"
+                 Text="{Binding Source={x:Static local:App.Lang}, Path=[Home.KindVideo]}" />
+      <Button Classes="homecard" Canvas.Left="980" Canvas.Top="209" Width="848" Height="231"
+              Command="{Binding OpenModeCommand}" CommandParameter="DupAudio" />
+      <TextBlock Canvas.Left="1254" Canvas.Top="261" IsHitTestVisible="False" FontSize="40" FontWeight="Bold" Foreground="#0B2E63"
+                 Text="{Binding Source={x:Static local:App.Lang}, Path=[Home.CardDup]}" />
+      <TextBlock Canvas.Left="1258" Canvas.Top="327" IsHitTestVisible="False" FontSize="34" FontWeight="SemiBold" Foreground="#1E78F0"
+                 Text="{Binding Source={x:Static local:App.Lang}, Path=[Home.KindAudio]}" />
+      <Button Classes="homecard" Canvas.Left="93" Canvas.Top="479" Width="848" Height="231"
+              Command="{Binding OpenModeCommand}" CommandParameter="MissVideo" />
+      <TextBlock Canvas.Left="365" Canvas.Top="531" IsHitTestVisible="False" FontSize="40" FontWeight="Bold" Foreground="#0B2E63"
+                 Text="{Binding Source={x:Static local:App.Lang}, Path=[Home.CardMiss]}" />
+      <TextBlock Canvas.Left="369" Canvas.Top="597" IsHitTestVisible="False" FontSize="34" FontWeight="SemiBold" Foreground="#1E78F0"
+                 Text="{Binding Source={x:Static local:App.Lang}, Path=[Home.KindVideo]}" />
+      <Button Classes="homecard" Canvas.Left="980" Canvas.Top="479" Width="848" Height="231"
+              Command="{Binding OpenModeCommand}" CommandParameter="MissAudio" />
+      <TextBlock Canvas.Left="1254" Canvas.Top="531" IsHitTestVisible="False" FontSize="40" FontWeight="Bold" Foreground="#0B2E63"
+                 Text="{Binding Source={x:Static local:App.Lang}, Path=[Home.CardMiss]}" />
+      <TextBlock Canvas.Left="1258" Canvas.Top="597" IsHitTestVisible="False" FontSize="34" FontWeight="SemiBold" Foreground="#1E78F0"
+                 Text="{Binding Source={x:Static local:App.Lang}, Path=[Home.KindAudio]}" />
+    </Canvas>
+    </Viewbox>
+  </Grid>
+</UserControl>

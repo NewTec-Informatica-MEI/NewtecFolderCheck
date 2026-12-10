@@ -1,0 +1,39 @@
+<UserControl
+    x:Class="VDF.GUI.Views.ContinueView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:VDF.GUI;assembly=NewtecFolderCheck"
+    xmlns:vm="clr-namespace:VDF.GUI.ViewModels;assembly=NewtecFolderCheck"
+    x:DataType="vm:MainWindowVM">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="16,14,16,16" Spacing="8">
+      <TextBlock FontSize="20" FontWeight="Bold" Foreground="#0B2E63"
+                 Text="{Binding Source={x:Static local:App.Lang}, Path=[Continue.Title]}" />
+      <TextBlock FontSize="12" Foreground="#52688A" TextWrapping="Wrap"
+                 Text="{Binding Source={x:Static local:App.Lang}, Path=[Continue.Hint]}" />
+      <ItemsControl ItemsSource="{Binding PendingScans}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PendingScanRowVM">
+            <Border Background="White" BorderBrush="#B9D1EE" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,0,0,6">
+              <Grid ColumnDefinitions="*,Auto,Auto">
+                <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,10,0">
+                  <TextBlock FontWeight="SemiBold" Foreground="#0B2E63" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                  <TextBlock FontSize="11" Foreground="#52688A" Text="{Binding Detail}" />
+                  <ProgressBar Minimum="0" Maximum="100" Height="5" Value="{Binding Percent}" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="solid" Margin="0,0,8,0" VerticalAlignment="Center" Padding="14,6"
+                        Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).ContinuePendingCommand}"
+                        CommandParameter="{Binding}"
+                        Content="{Binding Source={x:Static local:App.Lang}, Path=[Continue.Resume]}" />
+                <Button Grid.Column="2" VerticalAlignment="Center" Padding="12,6"
+                        Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).DiscardPendingCommand}"
+                        CommandParameter="{Binding}"
+                        Content="{Binding Source={x:Static local:App.Lang}, Path=[Continue.Discard]}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

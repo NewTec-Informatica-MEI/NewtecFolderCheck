@@ -1,0 +1,279 @@
+<UserControl
+    x:Class="VDF.GUI.Views.MissingView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
+    xmlns:local="clr-namespace:VDF.GUI;assembly=NewtecFolderCheck"
+    xmlns:vm="clr-namespace:VDF.GUI.ViewModels;assembly=NewtecFolderCheck"
+    x:DataType="vm:MainWindowVM">
+
+  <UserControl.Styles>
+    <Style Selector="Border.newtecpanel">
+      <Setter Property="Background" Value="#F9FCFF" />
+      <Setter Property="BorderBrush" Value="#8DB4E2" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="Border.itemcard">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="BorderBrush" Value="#B9D1EE" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="16,14,16,16" Spacing="12">
+
+      <Border Classes="newtecpanel" Padding="18,14">
+        <StackPanel Spacing="4">
+          <TextBlock FontSize="15" FontWeight="Bold" Foreground="#0B2E63"
+                     Text="{Binding ModeTitle}" />
+          <TextBlock FontSize="11" TextWrapping="Wrap" Foreground="#2A3F5F"
+                     Text="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Intro]}" />
+        </StackPanel>
+      </Border>
+
+
+      <!-- pastas de origem (A) e destino (B): uma ou mais de cada -->
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+      <Border Grid.Column="0" Classes="newtecpanel" Padding="16,14">
+        <StackPanel Spacing="8">
+          <TextBlock FontSize="12" FontWeight="Bold" Foreground="#0B2E63"
+                     Text="{Binding Source={x:Static local:App.Lang}, Path=[Missing.SourcePanel]}" />
+          <ItemsControl ItemsSource="{Binding MissingSourceFolders}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Border Classes="itemcard" Margin="0,0,0,5" Padding="10,6">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="#0B2E63" Text="{Binding}" ToolTip.Tip="{Binding}" />
+                    <Button Grid.Column="1" Padding="8,2" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).RemoveMissingSourceFolderCommand}"
+                            CommandParameter="{Binding}" ToolTip.Tip="{Binding Source={x:Static local:App.Lang}, Path=[Missing.RemoveFolder]}" Content="✕" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button HorizontalAlignment="Left" Command="{Binding AddMissingSourceFolderCommand}"
+                  Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.AddFolder]}" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="1" Classes="newtecpanel" Padding="16,14">
+        <StackPanel Spacing="8">
+          <TextBlock FontSize="12" FontWeight="Bold" Foreground="#0B2E63"
+                     Text="{Binding Source={x:Static local:App.Lang}, Path=[Missing.TargetPanel]}" />
+          <ItemsControl ItemsSource="{Binding MissingTargetFolders}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Border Classes="itemcard" Margin="0,0,0,5" Padding="10,6">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="#0B2E63" Text="{Binding}" ToolTip.Tip="{Binding}" />
+                    <Button Grid.Column="1" Padding="8,2" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).RemoveMissingTargetFolderCommand}"
+                            CommandParameter="{Binding}" ToolTip.Tip="{Binding Source={x:Static local:App.Lang}, Path=[Missing.RemoveFolder]}" Content="✕" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button HorizontalAlignment="Left" Command="{Binding AddMissingTargetFolderCommand}"
+                  Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.AddFolder]}" />
+        </StackPanel>
+      </Border>
+      </Grid>
+
+      <!-- direção + comparar -->
+      <Border Classes="newtecpanel" Padding="18,14">
+        <StackPanel Spacing="10">
+          <TextBlock FontSize="12" FontWeight="Bold" Foreground="#0B2E63"
+                     Text="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Direction]}" />
+          <StackPanel Orientation="Horizontal" Spacing="22">
+            <RadioButton GroupName="MissingDir" IsChecked="{Binding MissingDirAtoB}"
+                         Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.DirAtoB]}" />
+            <RadioButton GroupName="MissingDir" IsChecked="{Binding MissingDirBtoA}"
+                         Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.DirBtoA]}" />
+            <RadioButton GroupName="MissingDir" IsChecked="{Binding MissingDirBoth}"
+                         Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.DirBoth]}" />
+          </StackPanel>
+          <Grid ColumnDefinitions="Auto,Auto,*">
+            <Button Grid.Column="0" Margin="0,0,14,0" Classes="solid" FontSize="12" FontWeight="Bold" Padding="22,7"
+                    Command="{Binding CompareMissingFoldersCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="▶" FontSize="11" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Compare]}" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="1" Margin="0,0,14,0" VerticalAlignment="Center" Command="{Binding ClearIgnoredMissingCommand}"
+              Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.ClearIgnored]}" />
+            <TextBlock Grid.Column="2" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#0B2E63" TextWrapping="Wrap" Text="{Binding MissingSummary}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- resultados -->
+      <Border Classes="newtecpanel" IsVisible="{Binding ShowMissingForwardPanel}" Padding="16,14">
+       <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <StackPanel Spacing="0">
+            <TextBlock FontSize="13" FontWeight="Bold" Foreground="#0B2E63"
+                       Text="{Binding Source={x:Static local:App.Lang}, Path=[Missing.ListForward]}" />
+            <TextBlock FontSize="10.5" Foreground="#52688A" Text="{Binding MissingForwardCopyInfo}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="0,0,10,0" VerticalAlignment="Center">
+            <Button Classes.solid="{Binding !ShowUnanalyzedList}" Padding="10,4" FontSize="11" Command="{Binding ShowMissingViewCommand}" Content="{Binding MissingViewMissingText}" />
+            <Button Classes.solid="{Binding ShowUnanalyzedList}" Padding="10,4" FontSize="11" Command="{Binding ShowUnanalyzedViewCommand}" Content="{Binding MissingViewUnanalyzedText}" />
+          </StackPanel>
+          <Button Grid.Column="2" Command="{Binding CopyAllMissingCommand}" CommandParameter="forward" IsEnabled="{Binding !MissingForwardEmpty}"
+                  Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.CopyAll]}" />
+        </Grid>
+        <TextBlock IsVisible="{Binding MissingForwardEmpty}" Foreground="#1B7A3A" FontWeight="SemiBold"
+                   Text="{Binding Source={x:Static local:App.Lang}, Path=[Missing.NoneMissing]}" />
+        <ItemsControl ItemsSource="{Binding MissingItems}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MissingRowVM">
+              <Border Classes="itemcard">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10">
+                  <StackPanel VerticalAlignment="Center" Spacing="1">
+                    <TextBlock FontWeight="SemiBold" Foreground="#0B2E63" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                    <TextBlock FontSize="10" TextTrimming="CharacterEllipsis" Foreground="#52688A" Text="{Binding RelativePath}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="11" Foreground="#2A3F5F" Text="{Binding SizeText}" />
+                  <TextBlock Grid.Column="2" VerticalAlignment="Center" FontSize="11" Foreground="#2A3F5F" Text="{Binding DurationText}" />
+                  <Button Grid.Column="3" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).OpenMissingCommand}"
+                          CommandParameter="{Binding}"
+                          Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Open]}" />
+                  <Button Grid.Column="4" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).RevealMissingCommand}"
+                          CommandParameter="{Binding}"
+                          ToolTip.Tip="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Reveal]}" Content="📁" />
+                  <Panel Grid.Column="5">
+                    <Button IsVisible="{Binding CanCopy}"
+                            Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).CopyMissingCommand}"
+                            CommandParameter="{Binding}"
+                            ToolTip.Tip="{Binding DestFolder}"
+                            Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Copy]}" />
+                    <TextBlock IsVisible="{Binding Copied}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#1B7A3A"
+                               Text="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Copied]}" />
+                  </Panel>
+                  <Button Grid.Column="6" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).IgnoreMissingCommand}"
+                          CommandParameter="{Binding}"
+                          Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Ignore]}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+       </StackPanel>
+      </Border>
+      <Border Classes="newtecpanel" IsVisible="{Binding ShowMissingReversePanel}" Padding="16,14">
+       <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <StackPanel Spacing="0">
+            <TextBlock FontSize="13" FontWeight="Bold" Foreground="#0B2E63"
+                       Text="{Binding Source={x:Static local:App.Lang}, Path=[Missing.ListReverse]}" />
+            <TextBlock FontSize="10.5" Foreground="#52688A" Text="{Binding MissingReverseCopyInfo}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="0,0,10,0" VerticalAlignment="Center">
+            <Button Classes.solid="{Binding !ShowUnanalyzedList}" Padding="10,4" FontSize="11" Command="{Binding ShowMissingViewCommand}" Content="{Binding MissingViewMissingText}" />
+            <Button Classes.solid="{Binding ShowUnanalyzedList}" Padding="10,4" FontSize="11" Command="{Binding ShowUnanalyzedViewCommand}" Content="{Binding MissingViewUnanalyzedText}" />
+          </StackPanel>
+          <Button Grid.Column="2" Command="{Binding CopyAllMissingCommand}" CommandParameter="reverse" IsEnabled="{Binding !MissingReverseEmpty}"
+                  Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.CopyAll]}" />
+        </Grid>
+        <TextBlock IsVisible="{Binding MissingReverseEmpty}" Foreground="#1B7A3A" FontWeight="SemiBold"
+                   Text="{Binding Source={x:Static local:App.Lang}, Path=[Missing.NoneMissing]}" />
+        <ItemsControl ItemsSource="{Binding MissingReverseItems}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MissingRowVM">
+              <Border Classes="itemcard">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10">
+                  <StackPanel VerticalAlignment="Center" Spacing="1">
+                    <TextBlock FontWeight="SemiBold" Foreground="#0B2E63" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                    <TextBlock FontSize="10" TextTrimming="CharacterEllipsis" Foreground="#52688A" Text="{Binding RelativePath}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="11" Foreground="#2A3F5F" Text="{Binding SizeText}" />
+                  <TextBlock Grid.Column="2" VerticalAlignment="Center" FontSize="11" Foreground="#2A3F5F" Text="{Binding DurationText}" />
+                  <Button Grid.Column="3" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).OpenMissingCommand}"
+                          CommandParameter="{Binding}"
+                          Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Open]}" />
+                  <Button Grid.Column="4" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).RevealMissingCommand}"
+                          CommandParameter="{Binding}"
+                          ToolTip.Tip="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Reveal]}" Content="📁" />
+                  <Panel Grid.Column="5">
+                    <Button IsVisible="{Binding CanCopy}"
+                            Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).CopyMissingCommand}"
+                            CommandParameter="{Binding}"
+                            ToolTip.Tip="{Binding DestFolder}"
+                            Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Copy]}" />
+                    <TextBlock IsVisible="{Binding Copied}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#1B7A3A"
+                               Text="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Copied]}" />
+                  </Panel>
+                  <Button Grid.Column="6" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).IgnoreMissingCommand}"
+                          CommandParameter="{Binding}"
+                          Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Ignore]}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+       </StackPanel>
+      </Border>
+
+      <Border Classes="newtecpanel" IsVisible="{Binding ShowUnanalyzedPanel}" Padding="16,14">
+       <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12" FontWeight="Bold" Foreground="#B3261E"
+                     Text="{Binding Source={x:Static local:App.Lang}, Path=[Missing.UnanalyzedHeader]}" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Button Classes.solid="{Binding !ShowUnanalyzedList}" Padding="10,4" FontSize="11" Command="{Binding ShowMissingViewCommand}" Content="{Binding MissingViewMissingText}" />
+            <Button Classes.solid="{Binding ShowUnanalyzedList}" Padding="10,4" FontSize="11" Command="{Binding ShowUnanalyzedViewCommand}" Content="{Binding MissingViewUnanalyzedText}" />
+          </StackPanel>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding UnanalyzedItems}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:UnanalyzedRowVM">
+              <Border Classes="itemcard">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                  <StackPanel VerticalAlignment="Center" Spacing="1">
+                    <TextBlock FontWeight="SemiBold" Foreground="#0B2E63" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                    <TextBlock FontSize="10" TextTrimming="CharacterEllipsis" Foreground="#52688A" Text="{Binding Path}" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).OpenUnanalyzedCommand}"
+                          CommandParameter="{Binding}"
+                          Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Open]}" />
+                  <Button Grid.Column="2" Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).RevealUnanalyzedCommand}"
+                          CommandParameter="{Binding}"
+                          ToolTip.Tip="{Binding Source={x:Static local:App.Lang}, Path=[Missing.Reveal]}" Content="📁" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+       </StackPanel>
+      </Border>
+
+      <Border Classes="newtecpanel" Padding="16,12" IsVisible="{Binding HasMissingReport}">
+        <StackPanel Spacing="8">
+          <Expander Header="{Binding Source={x:Static local:App.Lang}, Path=[Missing.PresentTitle]}">
+            <ItemsControl ItemsSource="{Binding PresentItems}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PresentRowVM">
+                  <Grid ColumnDefinitions="*,*,Auto,Auto" ColumnSpacing="10" Margin="0,3">
+                    <TextBlock TextTrimming="CharacterEllipsis" Foreground="#0B2E63" Text="{Binding NameA}" />
+                    <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" Foreground="#52688A" Text="{Binding NameB}" />
+                    <TextBlock Grid.Column="2" FontSize="11" Foreground="#2A3F5F" Text="{Binding SimilarityText}" />
+                    <Button Grid.Column="3" Padding="8,2"
+                            Command="{Binding $parent[UserControl].((vm:MainWindowVM)DataContext).OpenPresentInBCommand}"
+                            CommandParameter="{Binding}"
+                            Content="{Binding Source={x:Static local:App.Lang}, Path=[Missing.OpenInB]}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Expander>
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
