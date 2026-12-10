@@ -195,7 +195,7 @@
             <StackPanel
                 x:Name="TitlebarNav"
                 Height="40"
-                Margin="0,60,18,0"
+                Margin="0,34,18,0"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Top"
                 Orientation="Horizontal"
