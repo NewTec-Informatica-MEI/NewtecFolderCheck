@@ -195,7 +195,7 @@ namespace VDF.GUI.Data {
 		public Core.FFTools.FFHardwareAccelerationMode HardwareAccelerationMode {
 			get;
 			set => this.RaiseAndSetIfChanged(ref field, value);
-		} = Core.FFTools.FFHardwareAccelerationMode.auto;
+		} = Core.FFTools.FFHardwareAccelerationMode.none;
 		// Part of the "Edited & altered copies" default profile (see IgnoreBlackPixels note).
 		[JsonPropertyName("CompareHorizontallyFlipped")]
 		public bool CompareHorizontallyFlipped {
@@ -468,6 +468,12 @@ namespace VDF.GUI.Data {
 				if (Thumbnails < 3) Thumbnails = 3;
 				if (AiPercent > 80f) AiPercent = 80f;
 				SettingsRevision = 2;
+			}
+			if (SettingsRevision < 3) {
+				// 'auto' is not supported by the native FFmpeg binding (the program's default) and made the first scan
+				// fail with an error box. CPU decoding always works.
+				if (HardwareAccelerationMode == Core.FFTools.FFHardwareAccelerationMode.auto) HardwareAccelerationMode = Core.FFTools.FFHardwareAccelerationMode.none;
+				SettingsRevision = 3;
 			}
 		}
 		[JsonPropertyName("ThumbnailComparerWindowWidth")]
